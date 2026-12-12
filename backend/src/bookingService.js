@@ -57,7 +57,12 @@ function createBookingService({ Event, Booking }) {
   }
 
   async function listBookings(userId) {
-    return Booking.find({ userId }).sort({ bookedAt: -1, _id: -1 }).lean();
+    const bookings = await Booking.find({ userId }).sort({ bookedAt: -1, _id: -1 }).lean();
+    const eventIds = [...new Set(bookings.map(booking => String(booking.eventId)))];
+    const events = await Event.find({ _id: { $in: eventIds } })
+      .select('name venue category dateTime eventCode').lean();
+    const byId = new Map(events.map(event => [String(event._id), event]));
+    return bookings.map(booking => ({ ...booking, event: byId.get(String(booking.eventId)) || null }));
   }
 
   async function cancelBooking({ bookingId, userId }) {
