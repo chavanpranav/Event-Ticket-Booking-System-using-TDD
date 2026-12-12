@@ -1,8 +1,9 @@
 const { parseDateTime } = require('./parseDateTime');
+const { startOfMinute } = require('./eventTime');
 
 const allowed = ['name', 'venue', 'category', 'startDate', 'endDate', 'minPrice', 'maxPrice'];
 
-function parseEventSearch(query, now = new Date()) {
+function parseEventSearch(query, now = Date.now()) {
   const values = {};
   for (const [key, value] of Object.entries(query)) {
     if (!allowed.includes(key)) return { error: `Unknown search parameter: ${key}.` };
@@ -12,7 +13,7 @@ function parseEventSearch(query, now = new Date()) {
     values[key] = value.trim();
   }
 
-  const filter = { dateTime: { $gte: new Date(new Date(now).setSeconds(0, 0)) } };
+  const filter = { dateTime: { $gte: startOfMinute(now) } };
   for (const key of ['name', 'venue', 'category']) {
     if (values[key] === undefined) continue;
     const escaped = values[key].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

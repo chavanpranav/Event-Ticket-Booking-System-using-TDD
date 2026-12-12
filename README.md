@@ -4,6 +4,14 @@ Incubyte assessment using Node.js, Express, MongoDB/Mongoose, React and Tailwind
 
 ## Gather frontend
 
+Booking and cancellation use transactions. A standalone MongoDB server on port 27017 cannot run them. For an already initialized local replica set, start it from the project root after a reboot with the following PowerShell command and keep that terminal running.
+
+```powershell
+& 'C:\Program Files\MongoDB\Server\8.3\bin\mongod.exe' --dbpath .mongodb/replica --replSet eventTicketsRs --port 27018 --bind_ip 127.0.0.1
+```
+
+Use the replica set URI in `backend/.env.example` for this setup. Changing the URI does not copy existing data. Event creation and editing accept the current minute or later. Booking closes at the actual start time.
+
 Register or sign in to search upcoming events, book tickets and cancel eligible bookings. Admins can create, edit and delete events and add seats. Prices display in INR and times use the browser's local timezone. Booking history includes the event summary when available and preserves the original total when events change.
 
 With the replica set and backend environment configured below, run `npm run dev:backend` and `npm run dev:frontend` in separate terminals. Vite forwards `/api` to port 3000 during development and preview. Set `API_PROXY_TARGET` before starting Vite to use another backend. In production route `/api` to Express on the same origin.

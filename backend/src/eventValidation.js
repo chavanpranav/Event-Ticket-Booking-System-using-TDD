@@ -1,4 +1,5 @@
 const { parseDateTime } = require('./parseDateTime');
+const { startOfMinute } = require('./eventTime');
 
 const fields = ['eventCode', 'name', 'venue', 'category', 'dateTime', 'ticketPrice', 'availableSeats'];
 
@@ -15,7 +16,7 @@ function validateEvent(body, partial = false) {
       data[key] = value.trim();
     } else if (key === 'dateTime') {
       const date = parseDateTime(value);
-      if (!date || date.getTime() < new Date().setSeconds(0, 0)) return null;
+      if (!date || date < startOfMinute()) return null;
       data[key] = date;
     } else {
       if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return null;

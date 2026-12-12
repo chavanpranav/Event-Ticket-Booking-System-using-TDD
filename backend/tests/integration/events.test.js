@@ -25,6 +25,7 @@ describe('admin event management', () => {
     app = createApp({ auth: createAuth({ User, secret }), Event });
   });
   beforeEach(async () => Event.deleteMany({}));
+  afterEach(() => jest.restoreAllMocks());
   afterAll(async () => {
     try { await Promise.all([Event?.collection.drop(), User?.collection.drop()]); }
     finally { await disconnectDatabase(); }
@@ -33,7 +34,9 @@ describe('admin event management', () => {
   const update = (id, body) => request(app).put(`/api/events/${id}`).set('Authorization', `Bearer ${adminToken}`).send(body);
   const remove = id => request(app).delete(`/api/events/${id}`).set('Authorization', `Bearer ${adminToken}`);
   test('rejects past starts and keeps current-minute and later events visible', async () => {
-    const minute = new Date().setSeconds(0, 0);
+    const now = Date.now();
+    jest.spyOn(Date, 'now').mockReturnValue(now);
+    const minute = new Date(now).setSeconds(0, 0);
     const at = offset => new Date(minute + offset * 60000).toISOString();
     for (const offset of [-1440, -1]) {
       await create({ ...input, dateTime: at(offset) }).expect(400);
