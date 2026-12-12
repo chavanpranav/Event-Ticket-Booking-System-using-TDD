@@ -1,0 +1,1 @@
+ChatGpt_public_url = https://chatgpt.com/s/cx_6b1d91b2a6208191bdf488d284760255
