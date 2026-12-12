@@ -2,6 +2,16 @@
 
 Incubyte assessment using Node.js, Express, MongoDB/Mongoose, React and Tailwind CSS.
 
+## Gather frontend
+
+Register or sign in to search upcoming events, book tickets and cancel eligible bookings. Admins can create, edit and delete events and add seats. Prices display in INR and times use the browser's local timezone. Booking history includes the event summary when available and preserves the original total when events change.
+
+With the replica set and backend environment configured below, run `npm run dev:backend` and `npm run dev:frontend` in separate terminals. Vite forwards `/api` to port 3000 during development and preview. Set `API_PROXY_TARGET` before starting Vite to use another backend. In production route `/api` to Express on the same origin.
+
+Screenshots use isolated demo data. [Desktop](docs/screenshots/events1440.png) · [Mobile](docs/screenshots/events390.png) · [Sign in](docs/screenshots/login1440.png)
+
+OpenAI Codex assisted with the ten frontend journey tests, React components, Tailwind styling, booking summaries and browser verification. The frontend tests simulate API responses. A separate Edge check exercised sign-in, booking and cancellation against Express and MongoDB.
+
 ## Module 7
 
 Private booking history and owner-only cancellation are implemented through `GET /api/bookings/me` and `POST /api/bookings/:id/cancel`. Cancellation restores seats and changes status atomically, rejects started events, and prevents duplicate restoration. See [M7 API and test report](docs/module-7.md). All 70 tests pass: 19 unit/frontend and 51 integration, including 10 new M7 cases. A replica set is required for cancellation as well as ticket booking.
