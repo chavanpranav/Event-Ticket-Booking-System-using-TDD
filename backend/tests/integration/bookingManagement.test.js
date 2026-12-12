@@ -50,6 +50,9 @@ describe('private booking history and cancellation', () => {
     expect(response.status).toBe(200);
     expect(response.body.bookings.map(item => item._id)).toEqual([cancelled.id, booking.id]);
     expect(response.body.bookings.every(item => item.userId === owner.id)).toBe(true);
+    expect(response.body.bookings[0].event).toMatchObject({ _id: event.id, name: event.name, venue: event.venue, dateTime: event.dateTime.toISOString() });
+    await Event.deleteOne({ _id: event.id });
+    expect((await list()).body.bookings[0].event).toBeNull();
     expect((await list(adminToken)).body).toEqual({ bookings: [] });
   });
   test('requires authentication for history and cancellation', async () => {
