@@ -239,6 +239,31 @@ test('shows booking event details and cancels only eligible bookings after confi
     expect.objectContaining({ method: 'POST' }),
   );
 });
+test('updates the dashboard and open ticket dialog after other users book and cancel', async () => {
+  session();
+  const original = fetch.getMockImplementation();
+  let notify;
+  fetch.mockImplementation((url, options) => {
+    if (options.headers.Accept !== 'text/event-stream') return original(url, options);
+    return {
+      ok: true,
+      body: { getReader: () => ({ read: () => new Promise(resolve => {
+        notify = () => resolve({ value: Buffer.from('data: changed\n\n'), done: false });
+      }) }) },
+    };
+  });
+  render(<App />);
+  const card = within(await screen.findByRole('article', { name: event.name }));
+  fireEvent.click(card.getByRole('button', { name: 'Book tickets' }));
+  for (const seats of [7, 8]) {
+    events = [{ ...event, availableSeats: seats }];
+    expect(notify).toBeDefined();
+    notify();
+    expect(await screen.findByText(`${seats} seats currently available.`)).toBeInTheDocument();
+    expect(card.getByText(`${seats} seats left`)).toBeInTheDocument();
+  }
+});
+
 test('allows admins to create, edit, add seats and delete through the existing APIs', async () => {
   session('admin');
   render(<App />);

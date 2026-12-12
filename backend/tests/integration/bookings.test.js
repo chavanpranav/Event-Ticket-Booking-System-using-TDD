@@ -39,6 +39,33 @@ describe('ticket booking and seat additions', () => {
   const book = (body = { tickets: 2 }, id = event.id) => request(app).post(`/api/events/${id}/book`).set('Authorization', `Bearer ${userToken}`).send(body);
   const add = (body = { seats: 3 }, id = event.id, token = adminToken) => request(app).post(`/api/events/${id}/add-seats`).set('Authorization', `Bearer ${token}`).send(body);
 
+  test('another signed-in dashboard receives booking and cancellation notifications', async () => {
+    const server = app.listen(0, '127.0.0.1');
+    await new Promise(resolve => server.once('listening', resolve));
+    const controller = new AbortController();
+    try {
+      const response = await fetch(`http://127.0.0.1:${server.address().port}/api/events`, {
+        headers: { Authorization: `Bearer ${adminToken}`, Accept: 'text/event-stream' },
+        signal: controller.signal,
+      });
+      expect(response.headers.get('content-type')).toContain('text/event-stream');
+      const reader = response.body.getReader();
+      const next = async () => Buffer.from((await reader.read()).value).toString();
+      expect(await next()).toContain('data: ready');
+      const result = await book({ tickets: 1 }).expect(201);
+      expect(await next()).toBe('data: changed\n\n');
+      expect((await Event.findById(event.id)).availableSeats).toBe(4);
+      await request(app).post(`/api/bookings/${result.body.booking._id}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`).expect(200);
+      expect(await next()).toBe('data: changed\n\n');
+      expect((await Event.findById(event.id)).availableSeats).toBe(5);
+    } finally {
+      controller.abort();
+      server.closeAllConnections();
+      server.close();
+    }
+  });
+
   test('stores the authenticated user and current price snapshot, then reduces seats', async () => {
     await Event.updateOne({ _id: event.id }, { $set: { ticketPrice: 0.1 } });
     const before = Date.now();
