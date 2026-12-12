@@ -125,19 +125,6 @@ function Workspace({ session, api, onSignOut }) {
           </div>
         </aside>
         <div className="workspace">
-          <header className="topbar">
-            <div className="breadcrumb">
-              Your space<span>/</span>
-              <strong>{navigation.find((n) => n.key === activeView)?.label}</strong>
-            </div>
-            <div className="topbar-right">
-              <span className="live-dot" />
-              <span>Make today memorable</span>
-              <span className="avatar small-avatar" aria-hidden="true">
-                {session.user.name?.slice(0, 1).toUpperCase()}
-              </span>
-            </div>
-          </header>
           <main id="main-content" className="main-content">
             <div className="page-heading">
               <div>
