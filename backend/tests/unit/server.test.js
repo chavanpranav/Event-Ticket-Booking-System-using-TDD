@@ -16,7 +16,7 @@ describe('server lifecycle', () => {
     running = undefined;
   });
 
-  test('waits for MongoDB before accepting HTTP requests', async () => {
+  test('connects before HTTP starts and shuts down both resources', async () => {
     let resolveConnection;
     database.connectDatabase.mockImplementation(() => new Promise((resolve) => {
       resolveConnection = resolve;
@@ -31,6 +31,10 @@ describe('server lifecycle', () => {
 
     expect(database.connectDatabase).toHaveBeenCalledWith(config.mongodbUri);
     expect((await request(running.server).get('/api/health')).status).toBe(200);
+
+    await Promise.all([running.close(), running.close()]);
+    expect(running.server.listening).toBe(false);
+    expect(database.disconnectDatabase).toHaveBeenCalledTimes(1);
   });
 
   test('does not listen when the database connection fails', async () => {
@@ -41,14 +45,6 @@ describe('server lifecycle', () => {
     await expect(startServer({ config, app, database }))
       .rejects.toThrow('Unable to connect to MongoDB.');
     expect(listen).not.toHaveBeenCalled();
-    expect(database.disconnectDatabase).toHaveBeenCalledTimes(1);
-  });
-
-  test('closes HTTP and MongoDB, including repeated shutdown requests', async () => {
-    running = await startServer({ config, database });
-    await Promise.all([running.close(), running.close()]);
-
-    expect(running.server.listening).toBe(false);
     expect(database.disconnectDatabase).toHaveBeenCalledTimes(1);
   });
 
