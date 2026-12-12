@@ -50,7 +50,39 @@ function createBookingService({ Event, Booking }) {
     return event;
   }
 
-  return { bookTickets, addSeats };
+  async function listBookings(userId) {
+    return Booking.find({ userId }).sort({ bookedAt: -1, _id: -1 }).lean();
+  }
+
+  async function cancelBooking({ bookingId, userId }) {
+    return Event.db.transaction(async session => {
+      const booking = await Booking.findById(bookingId).session(session);
+      if (!booking) throw new BookingError(404, 'Booking not found.');
+      if (String(booking.userId) !== userId) throw new BookingError(403, 'Only the booking owner can cancel it.');
+      if (booking.status !== 'confirmed') throw new BookingError(409, 'Booking is already cancelled.');
+
+      const cancelled = await Booking.findOneAndUpdate({
+        _id: bookingId, userId, status: 'confirmed',
+      }, { $set: { status: 'cancelled' } }, { session, returnDocument: 'after', runValidators: true });
+      if (!cancelled) throw new BookingError(409, 'Booking is already cancelled.');
+
+      const now = new Date();
+      const event = await Event.findOneAndUpdate({
+        _id: booking.eventId,
+        dateTime: { $gt: now },
+        availableSeats: { $lte: Number.MAX_SAFE_INTEGER - booking.tickets },
+      }, { $inc: { availableSeats: booking.tickets } }, { session, returnDocument: 'after' });
+      if (!event) {
+        const existing = await Event.findById(booking.eventId).session(session);
+        if (!existing) throw new BookingError(409, 'The booked event no longer exists.');
+        if (existing.dateTime <= now) throw new BookingError(409, 'Event has already started.');
+        throw new BookingError(409, 'Restoring seats would exceed the supported integer range.');
+      }
+      return cancelled;
+    }, { readPreference: 'primary', readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' } });
+  }
+
+  return { bookTickets, addSeats, listBookings, cancelBooking };
 }
 
 module.exports = { createBookingService, BookingError };

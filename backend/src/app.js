@@ -1,6 +1,7 @@
 const express = require('express');
 const { createEventRouter } = require('./events');
 const { createBookingRouter } = require('./bookings');
+const { createBookingManagementRouter } = require('./bookingManagement');
 
 function handleError(error, req, res, next) {
   if (res.headersSent) return next(error);
@@ -20,6 +21,7 @@ function createApp({ auth, Event, Booking } = {}) {
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
   if (auth) app.use('/api/auth', auth.router);
   if (Booking) app.use('/api/events', createBookingRouter({ Event, Booking, auth }));
+  if (Booking) app.use('/api/bookings', createBookingManagementRouter({ Event, Booking, auth }));
   if (Event) app.use('/api/events', createEventRouter({ Event, auth }));
   app.use((req, res) => res.status(404).json({ error: 'Route not found.' }));
   app.use(handleError);
