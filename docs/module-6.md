@@ -77,7 +77,7 @@ Ten focused tests were written first. Red failed because the Booking model did n
 
 The ten tests cover successful booking/current-price snapshot, invalid quantities/model validation, past events, insufficient seats, concurrent last-seat requests, rollback on booking-write failure, authentication/admin restrictions, concurrent seat additions, invalid additions/overflow, and invalid/missing event IDs.
 
-Per the updated development rule, only three randomly selected related existing tests were run:
+Under the temporary development rule in effect during M6, only three randomly selected related existing tests were run. The user subsequently withdrew that restriction; future work should run relevant regression suites as needed. The historical selection was:
 
 1. `updates supplied fields while preserving the remaining event data`
 2. `requires authentication on all event mutations`

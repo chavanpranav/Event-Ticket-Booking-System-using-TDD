@@ -4,13 +4,13 @@ Incubyte assessment using Node.js, Express, MongoDB/Mongoose, React and Tailwind
 
 ## Module 6
 
-Ticket booking and admin seat additions are implemented through the assessment's `POST /api/events/:id/book` and `POST /api/events/:id/add-seats` endpoints. Booking records and seat deductions commit together in a transaction. **M6 requires a MongoDB replica set; standalone MongoDB is insufficient.** See [M6 API, replica-set setup and test report](docs/module-6.md). Verification follows the updated rule: 10 new tests plus 3 randomly selected related regression tests passed; the full prior suite was not rerun.
+Ticket booking and admin seat additions are implemented through the assessment's `POST /api/events/:id/book` and `POST /api/events/:id/add-seats` endpoints. Booking records and seat deductions commit together in a transaction. **M6 requires a MongoDB replica set; standalone MongoDB is insufficient.** See [M6 API, replica-set setup and test report](docs/module-6.md). At delivery, 10 new tests plus 3 selected regression tests passed under a temporary testing rule that was subsequently withdrawn; the full prior suite was not rerun for that delivery.
 
 ## Development rules
 
 - Follow the assessment PDF and supplied schema; implement only the requested module and only its assessment-defined endpoints.
 - Write tests before functionality and follow Red-Green-Refactor, clean code, SOLID, validation and exception handling.
-- Write 10 focused test cases for a new module or function. For existing code, run only 2-3 randomly selected relevant regression cases instead of the full previous suites. Record which cases were selected and run.
+- Write 10 focused test cases for each new module. Run the relevant existing regression suites as needed to verify changes; there is no limit of 2-3 randomly selected tests.
 - Create and push meaningful TDD commits with AI co-authorship. Maintain the My AI Usage section and preserve the complete conversation export for submission.
 
 ## Module 5
@@ -95,7 +95,7 @@ Startup now initializes the User, Event and Booking models and their indexes. It
 
 ## Tests and build
 
-Following the current development rule, run the new module's 10 tests and only 2-3 randomly selected relevant regression cases. For M6, use a dedicated real replica-set test database. PowerShell:
+Run the new module's 10 tests and the relevant existing regression suites. For M6's focused tests, use a dedicated real replica-set test database. PowerShell:
 
 ```powershell
 $env:TEST_MONGODB_URI='mongodb://127.0.0.1:27018/event_ticket_booking_test?replicaSet=eventTicketsRs'
@@ -108,7 +108,7 @@ macOS/Linux:
 TEST_MONGODB_URI='mongodb://127.0.0.1:27018/event_ticket_booking_test?replicaSet=eventTicketsRs' npm run test:integration -- --runTestsByPath backend/tests/integration/bookings.test.js
 ```
 
-See the [M6 test report](docs/module-6.md) for the three selected regression cases and their command. Integration tests require `TEST_MONGODB_URI` explicitly and create uniquely named probe collections, then remove only those collections and close the connection. They do not drop the database. Test credentials need permission to create, read, write and drop those collections.
+See the [M6 test report](docs/module-6.md) for its historical verification results. Use `npm test` for unit/frontend tests and `npm run test:integration` for the full integration suite when relevant. Integration tests require `TEST_MONGODB_URI` explicitly and create uniquely named probe collections, then remove only those collections and close the connection. They do not drop the database. Test credentials need permission to create, read, write and drop those collections.
 
 ```sh
 npm run build
