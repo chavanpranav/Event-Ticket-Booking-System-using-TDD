@@ -44,7 +44,7 @@ describe('admin event management', () => {
     expect(response.status).toBe(400);
     expect(response.body.error).toBeTruthy();
     expect(await Event.countDocuments()).toBe(0);
-    expect(new Event({ ...input, availableSeats: 1.5 }).validateSync()).toBeDefined();
+    await expect(new Event({ ...input, availableSeats: 1.5 }).validate()).rejects.toMatchObject({ name: 'ValidationError' });
   });
   test('rejects concurrent duplicate event codes using a unique index', async () => {
     const results = await Promise.all([create(), create()]);
