@@ -24,7 +24,13 @@ Register or sign in to search upcoming events, book tickets and cancel eligible 
 
 With the replica set and backend environment configured below, run `npm run dev:backend` and `npm run dev:frontend` in separate terminals. Vite forwards `/api` to port 3000 during development and preview. Set `API_PROXY_TARGET` before starting Vite to use another backend. In production route `/api` to Express on the same origin.
 
-Screenshots use isolated demo data. [Desktop](docs/screenshots/events1440.png) · [Mobile](docs/screenshots/events390.png) · [Sign in](docs/screenshots/login1440.png)
+### Screenshots
+
+![Discover events on desktop](docs/screenshots/events1440.png)
+
+[Mobile dashboard](docs/screenshots/events390.png) · [My bookings](docs/screenshots/bookings.png) · [Manage events](docs/screenshots/manage.png) · [Desktop sign-in](docs/screenshots/login1440.png) · [Mobile sign-in](docs/screenshots/login390.png)
+
+In two separate demo sessions, one user booked a ticket for **Jazz under the stars**. The other dashboard went from [5 seats](docs/screenshots/events1440.png) to [4 seats](docs/screenshots/after-booking.png) and returned to 5 after cancellation, without a page refresh.
 
 OpenAI Codex assisted with the ten frontend journey tests, React components, Tailwind styling, booking summaries and browser verification. The frontend tests simulate API responses. A separate Edge check exercised sign-in, booking and cancellation against Express and MongoDB.
 
