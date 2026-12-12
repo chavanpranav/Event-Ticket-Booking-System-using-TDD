@@ -16,6 +16,12 @@ function handleError(error, req, res, next) {
 
 function createApp({ auth, Event, Booking } = {}) {
   const app = express();
+  app.locals.dashboards = new Set();
+  app.on('availabilityChanged', () => {
+    for (const client of app.locals.dashboards) {
+      if (!client.write('data: changed\n\n')) client.end();
+    }
+  });
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));

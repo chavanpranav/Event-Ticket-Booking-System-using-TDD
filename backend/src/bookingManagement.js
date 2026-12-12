@@ -13,6 +13,7 @@ function createBookingManagementRouter({ Event, Booking, auth }) {
   router.post('/:id/cancel', async (req, res) => {
     if (!/^[a-f0-9]{24}$/i.test(req.params.id)) return res.status(400).json({ error: 'Invalid booking ID.' });
     const booking = await service.cancelBooking({ bookingId: req.params.id, userId: req.user._id });
+    req.app.emit('availabilityChanged');
     return res.json({ booking });
   });
   router.use(createBookingErrorHandler('Booking cancellation'));

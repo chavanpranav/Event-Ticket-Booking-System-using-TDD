@@ -20,6 +20,7 @@ function createBookingRouter({ Event, Booking, auth }) {
     const booking = await service.bookTickets({
       eventId: req.params.id, userId: req.user._id, tickets: req.body.tickets,
     });
+    req.app.emit('availabilityChanged');
     return res.status(201).json({ booking });
   });
   router.post('/:id/add-seats', auth.authenticate, auth.authorize('admin'), validateEventId, async (req, res) => {
@@ -27,6 +28,7 @@ function createBookingRouter({ Event, Booking, auth }) {
       return res.status(400).json({ error: 'seats must be a positive safe integer; no other fields are accepted.' });
     }
     const event = await service.addSeats({ eventId: req.params.id, seats: req.body.seats });
+    req.app.emit('availabilityChanged');
     return res.json({ event });
   });
   router.use(createBookingErrorHandler('Ticket booking'));

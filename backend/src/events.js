@@ -7,6 +7,22 @@ function createEventRouter({ Event, auth }) {
   const router = express.Router();
   router.use(auth.authenticate);
   router.get('/', async (req, res) => {
+    if (req.get('Accept') === 'text/event-stream') {
+      res.set({
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-store, no-transform',
+        'X-Accel-Buffering': 'no',
+      });
+      const clients = req.app.locals.dashboards;
+      clients.add(res);
+      res.write('data: ready\n\n');
+      const timeout = setTimeout(() => res.end(), 45000);
+      res.on('close', () => {
+        clearTimeout(timeout);
+        clients.delete(res);
+      });
+      return;
+    }
     const { filter } = parseEventSearch({});
     const events = await Event.find(filter).sort({ dateTime: 1, _id: 1 }).lean();
     return res.json({ events });

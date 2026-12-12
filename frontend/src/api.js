@@ -23,12 +23,13 @@ export function saveSession(session) {
 }
 
 export function createApi(token, onExpired) {
-  return async function request(path, { method = 'GET', body, signal } = {}) {
+  return async function request(path, { method = 'GET', body, signal, stream } = {}) {
     let response;
     try {
       response = await fetch(`/api${path}`, {
         method,
         headers: {
+          ...(stream ? { Accept: 'text/event-stream' } : {}),
           ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
@@ -41,6 +42,7 @@ export function createApi(token, onExpired) {
         'We could not connect to the server. Please check your connection and try again.',
       );
     }
+    if (stream && response.ok) return response.body;
     if (response.status === 204) return null;
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
