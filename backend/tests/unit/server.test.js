@@ -7,6 +7,7 @@ describe('server lifecycle', () => {
   let database;
   let running;
 
+  
   beforeEach(() => {
     database = { connectDatabase: jest.fn().mockResolvedValue({}), disconnectDatabase: jest.fn() };
   });
