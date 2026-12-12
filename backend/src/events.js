@@ -1,10 +1,22 @@
 const express = require('express');
 
 const { validateEvent } = require('./eventValidation');
+const { parseEventSearch } = require('./eventSearch');
 
 function createEventRouter({ Event, auth }) {
   const router = express.Router();
-  router.use(auth.authenticate, auth.authorize('admin'));
+  router.use(auth.authenticate);
+  router.get('/', async (req, res) => {
+    const events = await Event.find({ dateTime: { $gt: new Date() } }).sort({ dateTime: 1, _id: 1 }).lean();
+    return res.json({ events });
+  });
+  router.get('/search', async (req, res) => {
+    const { filter, error } = parseEventSearch(req.query);
+    if (error) return res.status(400).json({ error });
+    const events = await Event.find(filter).sort({ dateTime: 1, _id: 1 }).lean();
+    return res.json({ events });
+  });
+  router.use(auth.authorize('admin'));
   router.param('id', (req, res, next, id) => {
     if (!/^[a-f0-9]{24}$/i.test(id)) return res.status(400).json({ error: 'Invalid event ID.' });
     return next();
