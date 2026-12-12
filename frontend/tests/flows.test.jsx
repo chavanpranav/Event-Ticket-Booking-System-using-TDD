@@ -249,9 +249,12 @@ test('allows admins to create, edit, add seats and delete through the existing A
   change('Event name', 'New Experience', form);
   change('Venue', 'New Hall', form);
   change('Category', 'concert', form);
-  change('Date and time', '2035-06-01T18:00', form);
+  change('Date and time', '2001-06-01T18:00', form);
   change('Ticket price', '30', form);
   change('Available seats', '50', form);
+  fireEvent.click(form.getByRole('button', { name: 'Save event' }));
+  expect(form.getByText(/cannot be in the past/i)).toBeInTheDocument();
+  change('Date and time', '2035-06-01T18:00', form);
   fireEvent.click(form.getByRole('button', { name: 'Save event' }));
   let row = await screen.findByRole('article', { name: 'New Experience' });
   fireEvent.click(within(row).getByRole('button', { name: 'Edit event' }));

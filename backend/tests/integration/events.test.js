@@ -32,6 +32,21 @@ describe('admin event management', () => {
   const create = (body = input) => request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send(body);
   const update = (id, body) => request(app).put(`/api/events/${id}`).set('Authorization', `Bearer ${adminToken}`).send(body);
   const remove = id => request(app).delete(`/api/events/${id}`).set('Authorization', `Bearer ${adminToken}`);
+  test('rejects past starts and keeps current-minute and later events visible', async () => {
+    const minute = new Date().setSeconds(0, 0);
+    const at = offset => new Date(minute + offset * 60000).toISOString();
+    for (const offset of [-1440, -1]) {
+      await create({ ...input, dateTime: at(offset) }).expect(400);
+    }
+    expect(await Event.countDocuments()).toBe(0);
+    const current = await create({ ...input, dateTime: at(0) }).expect(201);
+    await create({ ...input, eventCode: 'NEXT', dateTime: at(10) }).expect(201);
+    await update(current.body.event._id, { dateTime: at(-1) }).expect(400);
+    for (const path of ['/api/events', '/api/events/search']) {
+      const result = await request(app).get(path).set('Authorization', `Bearer ${adminToken}`).expect(200);
+      expect(result.body.events.map(event => event.eventCode)).toEqual([input.eventCode, 'NEXT']);
+    }
+  });
 
   test('creates and persists all event fields for an admin', async () => {
     const response = await create();
