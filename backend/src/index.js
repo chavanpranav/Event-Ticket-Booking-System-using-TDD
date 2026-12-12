@@ -7,17 +7,18 @@ const { createApp } = require('./app');
 const { createAuth } = require('./auth');
 const { User } = require('./models/User');
 const { Event } = require('./models/Event');
+const { Booking } = require('./models/Booking');
 const database = require('./config/database');
 
 async function main() {
   try {
     const config = readEnvironment();
     const auth = createAuth({ User, secret: process.env.JWT_SECRET });
-    const running = await startServer({ config, app: createApp({ auth, Event }), database: {
+    const running = await startServer({ config, app: createApp({ auth, Event, Booking }), database: {
       ...database,
       async connectDatabase(uri) {
         await database.connectDatabase(uri);
-        await Promise.all([User.init(), Event.init()]);
+        await Promise.all([User.init(), Event.init(), Booking.init()]);
       },
     } });
     console.info(`API listening on port ${config.port}`);
