@@ -3,11 +3,22 @@ require('dotenv').config({ path: path.join(__dirname, '../.env'), quiet: true })
 
 const { readEnvironment } = require('./config/environment');
 const { startServer } = require('./server');
+const { createApp } = require('./app');
+const { createAuth } = require('./auth');
+const { User } = require('./models/User');
+const database = require('./config/database');
 
 async function main() {
   try {
     const config = readEnvironment();
-    const running = await startServer({ config });
+    const auth = createAuth({ User, secret: process.env.JWT_SECRET });
+    const running = await startServer({ config, app: createApp({ auth }), database: {
+      ...database,
+      async connectDatabase(uri) {
+        await database.connectDatabase(uri);
+        await User.init();
+      },
+    } });
     console.info(`API listening on port ${config.port}`);
 
     const shutdown = () => running.close().catch(() => {

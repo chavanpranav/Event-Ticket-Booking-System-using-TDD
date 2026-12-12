@@ -11,11 +11,12 @@ function handleError(error, req, res, next) {
   return res.status(500).json({ error: 'Internal server error.' });
 }
 
-function createApp() {
+function createApp({ auth } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+  if (auth) app.use('/api/auth', auth.router);
   app.use((req, res) => res.status(404).json({ error: 'Route not found.' }));
   app.use(handleError);
   return app;
