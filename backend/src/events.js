@@ -7,7 +7,8 @@ function createEventRouter({ Event, auth }) {
   const router = express.Router();
   router.use(auth.authenticate);
   router.get('/', async (req, res) => {
-    const events = await Event.find({ dateTime: { $gt: new Date() } }).sort({ dateTime: 1, _id: 1 }).lean();
+    const { filter } = parseEventSearch({});
+    const events = await Event.find(filter).sort({ dateTime: 1, _id: 1 }).lean();
     return res.json({ events });
   });
   router.get('/search', async (req, res) => {

@@ -52,6 +52,10 @@ export default function ActionDialog({ action, api, onClose, onSuccess }) {
       message = 'Event deleted.';
     } else {
       const date = new Date(form.get('dateTime'));
+      if (date.getTime() < new Date().setSeconds(0, 0)) {
+        setError('Event date and time cannot be in the past.');
+        return;
+      }
       const price = Number(form.get('ticketPrice')),
         seats = Number(form.get('availableSeats'));
       if (

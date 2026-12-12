@@ -12,7 +12,7 @@ function parseEventSearch(query, now = new Date()) {
     values[key] = value.trim();
   }
 
-  const filter = { dateTime: { $gt: now } };
+  const filter = { dateTime: { $gte: new Date(new Date(now).setSeconds(0, 0)) } };
   for (const key of ['name', 'venue', 'category']) {
     if (values[key] === undefined) continue;
     const escaped = values[key].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -32,7 +32,7 @@ function parseEventSearch(query, now = new Date()) {
   if (dates.startDate && dates.endDate && dates.startDate > dates.endDate) {
     return { error: 'startDate must not be after endDate.' };
   }
-  if (dates.startDate) filter.dateTime.$gte = dates.startDate;
+  if (dates.startDate > filter.dateTime.$gte) filter.dateTime.$gte = dates.startDate;
   if (dates.endDate) filter.dateTime.$lte = dates.endDate;
 
   const prices = {};
