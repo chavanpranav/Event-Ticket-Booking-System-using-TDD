@@ -1,3 +1,4 @@
+const { publicUser } = require('./publicUser');
 const { createAuthMiddleware } = require('./middleware/auth');
 const express = require('express');
 const bcrypt = require('bcrypt');
@@ -5,11 +6,8 @@ const jwt = require('jsonwebtoken');
 const { credentials } = require('./authValidation');
 
 function createAuth({ User, secret }) {
-  if (typeof secret !== 'string' || Buffer.byteLength(secret) < 32) {
-    throw new Error('JWT_SECRET must contain at least 32 bytes.');
-  }
+  const { authenticate, authorize } = createAuthMiddleware({ User, secret });
   const router = express.Router();
-  const publicUser = user => ({ _id: String(user._id), name: user.name, email: user.email, role: user.role });
   router.post('/register', async (req, res) => {
     const data = credentials(req.body);
     const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
@@ -30,7 +28,6 @@ function createAuth({ User, secret }) {
     const token = jwt.sign({}, secret, { subject: String(user._id), algorithm: 'HS256', expiresIn: '1h' });
     return res.json({ token, user: publicUser(user) });
   });
-  const { authenticate, authorize } = createAuthMiddleware({ User, secret });
   return { router, authenticate, authorize };
 }
 

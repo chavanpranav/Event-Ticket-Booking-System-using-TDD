@@ -1,10 +1,10 @@
+const { publicUser } = require('../publicUser');
 const jwt = require('jsonwebtoken');
 
 function createAuthMiddleware({ User, secret }) {
   if (typeof secret !== 'string' || Buffer.byteLength(secret) < 32) {
     throw new Error('JWT_SECRET must contain at least 32 bytes.');
   }
-  const publicUser = user => ({ _id: String(user._id), name: user.name, email: user.email, role: user.role });
   async function authenticate(req, res, next) {
     const match = /^Bearer (\S+)$/i.exec(req.headers.authorization || '');
     if (!match) return res.status(401).json({ error: 'Authentication required.' });

@@ -2,6 +2,10 @@
 
 Incubyte assessment using Node.js, Express, MongoDB/Mongoose, React and Tailwind CSS.
 
+## Module 3
+
+JWT authentication and role-based access control are now available as independent reusable middleware. See [Module 3 usage and test report](docs/module-3.md). Ten focused middleware tests bring the total to 30 passing tests (19 unit/frontend and 11 integration). Earlier module counts below describe their delivery stages.
+
 ## Module 2
 
 Registration, login, JWT authentication and role authorization are now implemented. See [Module 2 API, configuration and TDD notes](docs/module-2.md). Set a random `JWT_SECRET` in `backend/.env` before starting the backend. There are now 20 tests overall: the original 10 plus 10 authentication cases. The Module 1 descriptions and audit results below are historical records of that module.
@@ -128,6 +132,8 @@ On 2026-12-12, `npm audit --omit=dev` reported zero vulnerabilities. The complet
 Implementation references: [Mongoose connections](https://mongoosejs.com/docs/connections.html), [Tailwind with Vite](https://tailwindcss.com/docs/installation/using-vite), and [Vite setup](https://vite.dev/guide/).
 
 ## My AI Usage
+
+For Module 3, OpenAI Codex wrote ten focused middleware tests, extracted the guards already introduced in Module 2, shared public-user serialization, verified regressions and documented the middleware. Red, Green and Refactor commits preserve this work with AI attribution.
 
 For Module 2, OpenAI Codex wrote ten tests first, implemented registration/login and role guards, extracted credential validation, ran the existing and new suites, and prepared API documentation. See the Module 2 notes and co-authored commits. The complete conversation export remains required before submission.
 
