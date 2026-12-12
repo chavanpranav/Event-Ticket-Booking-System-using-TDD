@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test": "jest --config ../jest.config.cjs --runInBand --selectProjects backend",
+    "test:integration": "jest --config jest.integration.config.cjs --runInBand",
     "dev": "node --watch src/index.js",
     "start": "node src/index.js"
   },

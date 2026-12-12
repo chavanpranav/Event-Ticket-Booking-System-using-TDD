@@ -15,6 +15,7 @@
     "start": "npm start --workspace backend",
     "build": "npm run build --workspace frontend",
     "test": "jest --runInBand",
+    "test:all": "npm test && npm run test:integration",
     "test:coverage": "jest --runInBand --coverage",
     "test:integration": "jest --config backend/jest.integration.config.cjs --runInBand"
   },
