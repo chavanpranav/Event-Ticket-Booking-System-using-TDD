@@ -2,6 +2,10 @@
 
 Incubyte assessment using Node.js, Express, MongoDB/Mongoose, React and Tailwind CSS.
 
+## Module 5
+
+The assessment's protected `GET /api/events` and `GET /api/events/search` endpoints now return upcoming events and support combined name, venue, category, date and price filters. See [M5 query parameters and test report](docs/module-5.md). There are now 50 passing tests: 19 unit/frontend and 31 integration, including 10 new search cases. Earlier module counts below are historical.
+
 ## Module 4
 
 The Event model and admin-only `POST /api/events`, `PUT /api/events/:id`, and `DELETE /api/events/:id` are implemented. See [Module 4 API, validation and test report](docs/module-4.md). Ten new tests bring the total to 40 passing tests (19 unit/frontend and 21 integration). Counts in earlier module sections describe those delivery stages.
@@ -136,6 +140,8 @@ On 2026-12-12, `npm audit --omit=dev` reported zero vulnerabilities. The complet
 Implementation references: [Mongoose connections](https://mongoosejs.com/docs/connections.html), [Tailwind with Vite](https://tailwindcss.com/docs/installation/using-vite), and [Vite setup](https://vite.dev/guide/).
 
 ## My AI Usage
+
+For M5, OpenAI Codex verified endpoint paths against the assessment PDF, wrote ten focused search tests, implemented combined filters and parameter validation, shared date parsing, and ran regression checks. The TDD commits include AI attribution.
 
 For Module 4, OpenAI Codex wrote ten event-management tests first, implemented the schema and three protected endpoints, extracted request validation, checked MongoDB uniqueness and permissions, and ran regression tests. AI co-authorship is included in the Red, Green and Refactor commits.
 

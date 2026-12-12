@@ -1,4 +1,4 @@
-const { validateEvent } = require('./eventValidation');
+const { parseDateTime } = require('./parseDateTime');
 
 const allowed = ['name', 'venue', 'category', 'startDate', 'endDate', 'minPrice', 'maxPrice'];
 
@@ -25,9 +25,9 @@ function parseEventSearch(query, now = new Date()) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
       value += key === 'startDate' ? 'T00:00:00.000Z' : 'T23:59:59.999Z';
     }
-    const validated = validateEvent({ dateTime: value }, true);
-    if (!validated) return { error: `${key} must be a valid ISO date or date-time with a timezone.` };
-    dates[key] = validated.dateTime;
+    const date = parseDateTime(value);
+    if (!date) return { error: `${key} must be a valid ISO date or date-time with a timezone.` };
+    dates[key] = date;
   }
   if (dates.startDate && dates.endDate && dates.startDate > dates.endDate) {
     return { error: 'startDate must not be after endDate.' };
