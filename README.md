@@ -2,6 +2,10 @@
 
 Incubyte assessment using Node.js, Express, MongoDB/Mongoose, React and Tailwind CSS.
 
+## Module 2
+
+Registration, login, JWT authentication and role authorization are now implemented. See [Module 2 API, configuration and TDD notes](docs/module-2.md). Set a random `JWT_SECRET` in `backend/.env` before starting the backend. There are now 20 tests overall: the original 10 plus 10 authentication cases. The Module 1 descriptions and audit results below are historical records of that module.
+
 ## Module 1 scope
 
 Project setup and database connection are implemented:
@@ -124,6 +128,8 @@ On 2026-12-12, `npm audit --omit=dev` reported zero vulnerabilities. The complet
 Implementation references: [Mongoose connections](https://mongoosejs.com/docs/connections.html), [Tailwind with Vite](https://tailwindcss.com/docs/installation/using-vite), and [Vite setup](https://vite.dev/guide/).
 
 ## My AI Usage
+
+For Module 2, OpenAI Codex wrote ten tests first, implemented registration/login and role guards, extracted credential validation, ran the existing and new suites, and prepared API documentation. See the Module 2 notes and co-authored commits. The complete conversation export remains required before submission.
 
 - **Tool:** OpenAI Codex.
 - **Use in Module 1:** Reading the assessment, interpreting the supplied database diagram, setting up npm workspaces, writing and running tests before implementation, implementing the connection and project shell, diagnosing integration failures, refactoring duplicated validation, and writing setup documentation. The suite was reduced to 10 tests at the user's request. Codex created and pushed the TDD commits with user authorization.
