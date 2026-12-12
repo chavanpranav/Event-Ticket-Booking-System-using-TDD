@@ -2,6 +2,17 @@
 
 Incubyte assessment using Node.js, Express, MongoDB/Mongoose, React and Tailwind CSS.
 
+## Module 6
+
+Ticket booking and admin seat additions are implemented through the assessment's `POST /api/events/:id/book` and `POST /api/events/:id/add-seats` endpoints. Booking records and seat deductions commit together in a transaction. **M6 requires a MongoDB replica set; standalone MongoDB is insufficient.** See [M6 API, replica-set setup and test report](docs/module-6.md). Verification follows the updated rule: 10 new tests plus 3 randomly selected related regression tests passed; the full prior suite was not rerun.
+
+## Development rules
+
+- Follow the assessment PDF and supplied schema; implement only the requested module and only its assessment-defined endpoints.
+- Write tests before functionality and follow Red-Green-Refactor, clean code, SOLID, validation and exception handling.
+- Write 10 focused test cases for a new module or function. For existing code, run only 2-3 randomly selected relevant regression cases instead of the full previous suites. Record which cases were selected and run.
+- Create and push meaningful TDD commits with AI co-authorship. Maintain the My AI Usage section and preserve the complete conversation export for submission.
+
 ## Module 5
 
 The assessment's protected `GET /api/events` and `GET /api/events/search` endpoints now return upcoming events and support combined name, venue, category, date and price filters. See [M5 query parameters and test report](docs/module-5.md). There are now 50 passing tests: 19 unit/frontend and 31 integration, including 10 new search cases. Earlier module counts below are historical.
@@ -34,7 +45,7 @@ The supplied [database schema](docs/database-schema.md) is the reference for sub
 ## Requirements
 
 - Node.js 24 and npm (the development environment used Node 24.15.0).
-- A running MongoDB server or MongoDB Atlas connection. Verification used the installed local MongoDB 8.3 service.
+- A transaction-capable MongoDB replica set or Atlas deployment. Follow the [M6 local replica-set setup](docs/module-6.md) before booking tickets.
 - Git.
 
 ## Install and run
@@ -61,10 +72,10 @@ Do not overwrite an existing `.env` with your own credentials. The example uses:
 
 ```dotenv
 PORT=3000
-MONGODB_URI=mongodb://127.0.0.1:27017/event_ticket_booking
+MONGODB_URI=mongodb://127.0.0.1:27018/event_ticket_booking?replicaSet=eventTicketsRs
 ```
 
-Replace `MONGODB_URI` if using Atlas. Environment variables already set in the shell take precedence over the file. The URI stays on the backend and `.env` files are ignored by Git. Ensure MongoDB is running before starting the API.
+Replace `MONGODB_URI` if using Atlas and configure a random `JWT_SECRET` as described in Module 2. Environment variables already set in the shell take precedence over the file. The URI stays on the backend and `.env` files are ignored by Git. Ensure the replica set is running before starting the API. An existing `.env` pointing to standalone MongoDB must be updated or overridden for M6 booking.
 
 Start these in separate terminals from the repository root:
 
@@ -80,31 +91,24 @@ Vite prints the frontend URL (normally `http://localhost:5173`). Its development
 
 Visit `http://localhost:3000/api/health` for `{ "status": "ok" }`. This endpoint checks HTTP liveness, not ongoing database readiness. Use Ctrl+C to stop the servers. `npm start` starts the backend without watch mode.
 
-The application database and domain collections need not appear in MongoDB until the first domain data is written. Module 1 does not seed data or create future models.
+Startup now initializes the User, Event and Booking models and their indexes. It does not seed application records.
 
 ## Tests and build
 
-Run the 9 tests that do not require a database:
-
-```sh
-npm test
-npm run test:coverage
-```
-
-Run the remaining integration test against a dedicated real test database. PowerShell:
+Following the current development rule, run the new module's 10 tests and only 2-3 randomly selected relevant regression cases. For M6, use a dedicated real replica-set test database. PowerShell:
 
 ```powershell
-$env:TEST_MONGODB_URI='mongodb://127.0.0.1:27017/event_ticket_booking_test'
-npm run test:integration
+$env:TEST_MONGODB_URI='mongodb://127.0.0.1:27018/event_ticket_booking_test?replicaSet=eventTicketsRs'
+npm run test:integration -- --runTestsByPath backend/tests/integration/bookings.test.js
 ```
 
 macOS/Linux:
 
 ```sh
-TEST_MONGODB_URI=mongodb://127.0.0.1:27017/event_ticket_booking_test npm run test:integration
+TEST_MONGODB_URI='mongodb://127.0.0.1:27018/event_ticket_booking_test?replicaSet=eventTicketsRs' npm run test:integration -- --runTestsByPath backend/tests/integration/bookings.test.js
 ```
 
-The integration command requires `TEST_MONGODB_URI` explicitly. It creates a uniquely named probe collection, verifies data survives a disconnect/reconnect, then drops only that collection and closes the connection. It does not drop the database. Test credentials need permission to create, read and drop that probe collection.
+See the [M6 test report](docs/module-6.md) for the three selected regression cases and their command. Integration tests require `TEST_MONGODB_URI` explicitly and create uniquely named probe collections, then remove only those collections and close the connection. They do not drop the database. Test credentials need permission to create, read, write and drop those collections.
 
 ```sh
 npm run build
@@ -140,6 +144,8 @@ On 2026-12-12, `npm audit --omit=dev` reported zero vulnerabilities. The complet
 Implementation references: [Mongoose connections](https://mongoosejs.com/docs/connections.html), [Tailwind with Vite](https://tailwindcss.com/docs/installation/using-vite), and [Vite setup](https://vite.dev/guide/).
 
 ## My AI Usage
+
+For M6, OpenAI Codex wrote ten booking tests first, implemented transactional booking and atomic seat additions, provisioned an isolated test replica set, extracted business logic, and ran three randomly selected relevant regression cases under the revised development rule. The TDD commits include AI attribution.
 
 For M5, OpenAI Codex verified endpoint paths against the assessment PDF, wrote ten focused search tests, implemented combined filters and parameter validation, shared date parsing, and ran regression checks. The TDD commits include AI attribution.
 
