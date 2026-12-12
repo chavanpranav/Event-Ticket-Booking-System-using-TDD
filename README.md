@@ -2,12 +2,131 @@
 
 Incubyte assessment using Node.js, Express, MongoDB/Mongoose, React and Tailwind CSS.
 
-Module 1 is being developed using Test-Driven Development. See [the TDD record](docs/module-1-tdd.md).
+## Module 1 scope
+
+Project setup and database connection are implemented:
+
+- npm workspaces for the backend and frontend, with a committed dependency lockfile.
+- Express app with `GET /api/health`, JSON errors and bounded JSON request bodies.
+- MongoDB connection through Mongoose, validated environment settings, a five-second server selection timeout and credential-safe connection errors.
+- HTTP starts only after MongoDB connects. Startup failure releases the connection; shutdown closes HTTP and MongoDB.
+- React/Vite shell styled with Tailwind CSS.
+- Exactly 10 tests: 9 unit/frontend tests and 1 real MongoDB integration test.
+
+The supplied [database schema](docs/database-schema.md) is the reference for subsequent modules. User, event and booking models, authentication (JWT/bcrypt), and business endpoints are not part of Module 1.
+
+## Requirements
+
+- Node.js 24 and npm (the development environment used Node 24.15.0).
+- A running MongoDB server or MongoDB Atlas connection. Verification used the installed local MongoDB 8.3 service.
+- Git.
+
+## Install and run
+
+From the repository root:
+
+```sh
+npm ci
+```
+
+Create `backend/.env` from `backend/.env.example`. In PowerShell:
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+```
+
+On macOS/Linux:
+
+```sh
+cp backend/.env.example backend/.env
+```
+
+Do not overwrite an existing `.env` with your own credentials. The example uses:
+
+```dotenv
+PORT=3000
+MONGODB_URI=mongodb://127.0.0.1:27017/event_ticket_booking
+```
+
+Replace `MONGODB_URI` if using Atlas. Environment variables already set in the shell take precedence over the file. The URI stays on the backend and `.env` files are ignored by Git. Ensure MongoDB is running before starting the API.
+
+Start these in separate terminals from the repository root:
+
+```sh
+npm run dev:backend
+```
+
+```sh
+npm run dev:frontend
+```
+
+Vite prints the frontend URL (normally `http://localhost:5173`). Its development proxy sends `/api` requests to `http://127.0.0.1:3000`; update `frontend/vite.config.js` if changing the backend port. The frontend currently displays only the initial project shell.
+
+Visit `http://localhost:3000/api/health` for `{ "status": "ok" }`. This endpoint checks HTTP liveness, not ongoing database readiness. Use Ctrl+C to stop the servers. `npm start` starts the backend without watch mode.
+
+The application database and domain collections need not appear in MongoDB until the first domain data is written. Module 1 does not seed data or create future models.
+
+## Tests and build
+
+Run the 9 tests that do not require a database:
+
+```sh
+npm test
+npm run test:coverage
+```
+
+Run the remaining integration test against a dedicated real test database. PowerShell:
+
+```powershell
+$env:TEST_MONGODB_URI='mongodb://127.0.0.1:27017/event_ticket_booking_test'
+npm run test:integration
+```
+
+macOS/Linux:
+
+```sh
+TEST_MONGODB_URI=mongodb://127.0.0.1:27017/event_ticket_booking_test npm run test:integration
+```
+
+The integration command requires `TEST_MONGODB_URI` explicitly. It creates a uniquely named probe collection, verifies data survives a disconnect/reconnect, then drops only that collection and closes the connection. It does not drop the database. Test credentials need permission to create, read and drop that probe collection.
+
+```sh
+npm run build
+npm run preview --workspace frontend
+```
+
+The production frontend is written to `frontend/dist`. The preview command previews those static assets; production API hosting is outside Module 1. Generated build and coverage files are ignored by Git.
+
+See the [TDD record](docs/module-1-tdd.md) and [test report](docs/module-1-test-report.md). The focused test count is the user's requested limit; it is not exhaustive coverage of every error path.
+
+## Structure
+
+```text
+backend/
+  src/config/       Environment validation and MongoDB connection
+  src/app.js        Express app, independent of listening or database startup
+  src/server.js     Server lifecycle with injectable database dependency
+  src/index.js      Environment loading and process signal wiring
+  tests/            Unit tests and real MongoDB integration test
+frontend/
+  src/              React shell and Tailwind entry point
+  tests/            React shell test
+docs/               Supplied schema, TDD record and test report
+prompts/            Assessment conversation export instructions
+```
+
+## Dependency notes
+
+The MongoDB driver currently requires an explicit OS runtime adapter under Jest; the connection module includes the documented workaround for [NODE-7832](https://jira.mongodb.org/browse/NODE-7832). Normal application startup uses the same connection code.
+
+On 2026-12-12, `npm audit --omit=dev` reported zero vulnerabilities. The complete audit reported 18 moderate findings in transitive Jest/coverage tooling (`glob`/`minimatch`). A compatible `npm audit fix` did not resolve them. No forced downgrade or unverified major-version override was applied. Recheck upstream fixes before submission.
+
+Implementation references: [Mongoose connections](https://mongoosejs.com/docs/connections.html), [Tailwind with Vite](https://tailwindcss.com/docs/installation/using-vite), and [Vite setup](https://vite.dev/guide/).
 
 ## My AI Usage
 
 - **Tool:** OpenAI Codex.
-- **Use in Module 1:** Reading the assessment, interpreting the supplied database diagram, setting up npm workspaces, and writing tests before the implementation. Subsequent work and verification are recorded in the TDD commits.
+- **Use in Module 1:** Reading the assessment, interpreting the supplied database diagram, setting up npm workspaces, writing and running tests before implementation, implementing the connection and project shell, diagnosing integration failures, refactoring duplicated validation, and writing setup documentation. The suite was reduced to 10 tests at the user's request. Codex created and pushed the TDD commits with user authorization.
 - **Workflow observation:** AI assistance helped turn the setup requirements into explicit tests, including connection failures and server lifecycle behavior. The project owner still needs to review and understand the code and add their own reflection before submission; no personal reflection is claimed on their behalf.
 - **Attribution:** Every AI-assisted commit includes `Co-authored-by: OpenAI Codex <codex@users.noreply.github.com>` after two blank lines.
 - **History:** The full conversation export is a required submission item. See [prompts/README.md](prompts/README.md); a summary does not meet the assessment requirement.

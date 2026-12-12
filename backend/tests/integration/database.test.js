@@ -11,12 +11,15 @@ describe('real MongoDB connection', () => {
   });
 
   afterEach(async () => {
-    if (connection?.readyState === 1) {
-      await connection.db.collection(collectionName).drop().catch((error) => {
-        if (error.code !== 26) throw error;
-      });
+    try {
+      if (connection?.readyState === 1) {
+        await connection.db.collection(collectionName).drop().catch((error) => {
+          if (error.code !== 26) throw error;
+        });
+      }
+    } finally {
+      await disconnectDatabase();
     }
-    await disconnectDatabase();
   });
 
   test('persists a record across disconnect and reconnect', async () => {

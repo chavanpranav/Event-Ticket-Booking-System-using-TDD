@@ -1,8 +1,7 @@
+const { validateMongoUri } = require('./validateMongoUri');
+
 function readEnvironment(env = process.env) {
-  const mongodbUri = env.MONGODB_URI;
-  if (typeof mongodbUri !== 'string' || !/^mongodb(?:\+srv)?:\/\/\S+$/.test(mongodbUri)) {
-    throw new Error('MONGODB_URI must be a MongoDB connection string.');
-  }
+  const mongodbUri = validateMongoUri(env.MONGODB_URI);
 
   const rawPort = env.PORT ?? '3000';
   const port = Number(rawPort);

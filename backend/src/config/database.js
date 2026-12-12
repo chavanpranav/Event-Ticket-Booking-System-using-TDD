@@ -1,10 +1,9 @@
 const mongoose = require('mongoose');
 const os = require('node:os');
+const { validateMongoUri } = require('./validateMongoUri');
 
 async function connectDatabase(uri) {
-  if (typeof uri !== 'string' || !/^mongodb(?:\+srv)?:\/\/\S+$/.test(uri)) {
-    throw new Error('MONGODB_URI must be a MongoDB connection string.');
-  }
+  validateMongoUri(uri);
 
   try {
     const instance = await mongoose.connect(uri, {
