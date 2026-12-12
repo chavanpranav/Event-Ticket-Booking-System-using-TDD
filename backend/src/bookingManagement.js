@@ -1,5 +1,6 @@
 const express = require('express');
-const { createBookingService, BookingError } = require('./bookingService');
+const { createBookingService } = require('./bookingService');
+const { createBookingErrorHandler } = require('./middleware/bookingErrorHandler');
 
 function createBookingManagementRouter({ Event, Booking, auth }) {
   const router = express.Router();
@@ -14,11 +15,7 @@ function createBookingManagementRouter({ Event, Booking, auth }) {
     const booking = await service.cancelBooking({ bookingId: req.params.id, userId: req.user._id });
     return res.json({ booking });
   });
-  router.use((error, req, res, next) => {
-    if (error instanceof BookingError) return res.status(error.status).json({ error: error.message });
-    if (error.code === 20) return res.status(503).json({ error: 'Booking cancellation requires a MongoDB replica set or sharded cluster.' });
-    return next(error);
-  });
+  router.use(createBookingErrorHandler('Booking cancellation'));
   return router;
 }
 

@@ -1,5 +1,11 @@
 const Decimal = require('decimal.js');
 
+const transactionOptions = {
+  readPreference: 'primary',
+  readConcern: { level: 'snapshot' },
+  writeConcern: { w: 'majority' },
+};
+
 class BookingError extends Error {
   constructor(status, message) {
     super(message);
@@ -35,7 +41,7 @@ function createBookingService({ Event, Booking }) {
         status: 'confirmed',
       }], { session });
       return booking;
-    }, { readPreference: 'primary', readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' } });
+    }, transactionOptions);
   }
 
   async function addSeats({ eventId, seats }) {
@@ -79,7 +85,7 @@ function createBookingService({ Event, Booking }) {
         throw new BookingError(409, 'Restoring seats would exceed the supported integer range.');
       }
       return cancelled;
-    }, { readPreference: 'primary', readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' } });
+    }, transactionOptions);
   }
 
   return { bookTickets, addSeats, listBookings, cancelBooking };

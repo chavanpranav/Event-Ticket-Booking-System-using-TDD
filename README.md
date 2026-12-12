@@ -2,6 +2,10 @@
 
 Incubyte assessment using Node.js, Express, MongoDB/Mongoose, React and Tailwind CSS.
 
+## Module 7
+
+Private booking history and owner-only cancellation are implemented through `GET /api/bookings/me` and `POST /api/bookings/:id/cancel`. Cancellation restores seats and changes status atomically, rejects started events, and prevents duplicate restoration. See [M7 API and test report](docs/module-7.md). All 70 tests pass: 19 unit/frontend and 51 integration, including 10 new M7 cases. A replica set is required for cancellation as well as ticket booking.
+
 ## Module 6
 
 Ticket booking and admin seat additions are implemented through the assessment's `POST /api/events/:id/book` and `POST /api/events/:id/add-seats` endpoints. Booking records and seat deductions commit together in a transaction. **M6 requires a MongoDB replica set; standalone MongoDB is insufficient.** See [M6 API, replica-set setup and test report](docs/module-6.md). At delivery, 10 new tests plus 3 selected regression tests passed under a temporary testing rule that was subsequently withdrawn; the full prior suite was not rerun for that delivery.
@@ -144,6 +148,8 @@ On 2026-12-12, `npm audit --omit=dev` reported zero vulnerabilities. The complet
 Implementation references: [Mongoose connections](https://mongoosejs.com/docs/connections.html), [Tailwind with Vite](https://tailwindcss.com/docs/installation/using-vite), and [Vite setup](https://vite.dev/guide/).
 
 ## My AI Usage
+
+For M7, OpenAI Codex wrote ten focused tests first, implemented private history and transactional owner-only cancellation, shared booking error handling and transaction options, and verified all existing regression suites. The TDD commits include AI attribution.
 
 For M6, OpenAI Codex wrote ten booking tests first, implemented transactional booking and atomic seat additions, provisioned an isolated test replica set, extracted business logic, and ran three randomly selected relevant regression cases under the revised development rule. The TDD commits include AI attribution.
 
