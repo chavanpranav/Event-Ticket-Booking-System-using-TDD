@@ -19,7 +19,10 @@ function createApp({ auth, Event, Booking } = {}) {
   app.locals.dashboards = new Set();
   app.on('availabilityChanged', () => {
     for (const client of app.locals.dashboards) {
-      if (!client.write('data: changed\n\n')) client.end();
+      if (!client.write('data: changed\n\n')) {
+        app.locals.dashboards.delete(client);
+        client.end();
+      }
     }
   });
   app.disable('x-powered-by');

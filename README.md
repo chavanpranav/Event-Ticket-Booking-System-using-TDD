@@ -4,6 +4,14 @@ Incubyte assessment using Node.js, Express, MongoDB/Mongoose, React and Tailwind
 
 ## Gather frontend
 
+### Live seat availability
+
+Dashboards subscribe to authenticated `GET /api/events` with `Accept: text/event-stream`. The server sends a notification after booking, cancellation or a seat adjustment succeeds. Each dashboard fetches fresh results with its existing filters, including after reconnecting. Notifications contain no booking or user data.
+
+Allow streaming through the API proxy with response buffering disabled. The subscription renews every 45 seconds to check authentication. Notifications are local to one Express process. A deployment with multiple API workers would need a shared notification channel.
+
+### Local setup
+
 Booking and cancellation use transactions. A standalone MongoDB server on port 27017 cannot run them. For an already initialized local replica set, start it from the project root after a reboot with the following PowerShell command and keep that terminal running.
 
 ```powershell

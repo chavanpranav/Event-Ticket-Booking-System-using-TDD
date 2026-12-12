@@ -293,9 +293,11 @@ function Workspace({ session, api, onSignOut }) {
       {action && (
         <ActionDialog
           key={`${action.type}-${action.event?._id || action.booking?._id || 'new'}`}
-          action={action.type === 'book'
-            ? { ...action, event: events.find(e => e._id === action.event._id) || action.event }
-            : action}
+          action={
+            action.type === 'book'
+              ? { ...action, event: events.find((e) => e._id === action.event._id) || action.event }
+              : action
+          }
           api={api}
           onClose={() => setAction(null)}
           onSuccess={(message) => {

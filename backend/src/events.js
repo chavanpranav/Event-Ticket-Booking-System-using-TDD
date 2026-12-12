@@ -7,6 +7,7 @@ function createEventRouter({ Event, auth }) {
   const router = express.Router();
   router.use(auth.authenticate);
   router.get('/', async (req, res) => {
+    res.vary('Accept');
     if (req.get('Accept') === 'text/event-stream') {
       res.set({
         'Content-Type': 'text/event-stream',
@@ -16,6 +17,7 @@ function createEventRouter({ Event, auth }) {
       const clients = req.app.locals.dashboards;
       clients.add(res);
       res.write('data: ready\n\n');
+      // Limit stream lifetime so reconnects recheck the bearer token.
       const timeout = setTimeout(() => res.end(), 45000);
       res.on('close', () => {
         clearTimeout(timeout);
@@ -49,6 +51,7 @@ function createEventRouter({ Event, auth }) {
     if (!data) return res.status(400).json({ error: 'Invalid event data.' });
     const event = await Event.findByIdAndUpdate(req.params.id, { $set: data }, { returnDocument: 'after', runValidators: true });
     if (!event) return res.status(404).json({ error: 'Event not found.' });
+    if ('availableSeats' in data) req.app.emit('availabilityChanged');
     return res.json({ event });
   });
   router.delete('/:id', async (req, res) => {

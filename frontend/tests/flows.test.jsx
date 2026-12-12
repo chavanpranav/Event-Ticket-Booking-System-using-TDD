@@ -247,9 +247,14 @@ test('updates the dashboard and open ticket dialog after other users book and ca
     if (options.headers.Accept !== 'text/event-stream') return original(url, options);
     return {
       ok: true,
-      body: { getReader: () => ({ read: () => new Promise(resolve => {
-        notify = () => resolve({ value: Buffer.from('data: changed\n\n'), done: false });
-      }) }) },
+      body: {
+        getReader: () => ({
+          read: () =>
+            new Promise((resolve) => {
+              notify = () => resolve({ value: Buffer.from('data: changed\n\n'), done: false });
+            }),
+        }),
+      },
     };
   });
   render(<App />);
